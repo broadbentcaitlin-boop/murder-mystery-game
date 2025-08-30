@@ -1,0 +1,121 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'; min-height: 15.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;h2&gt;🔪 Murder Mystery&lt;/h2&gt;</p>
+<p class="p1">&lt;p&gt;A crime has been committed at the mansion… Can you solve it?&lt;/p&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;div id="clue-box"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;p&gt;Click below to reveal your first clue…&lt;/p&gt;</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;button onclick="nextClue()"&gt;🔎 Reveal Next Clue&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;h3&gt;Suspects&lt;/h3&gt;</p>
+<p class="p1">&lt;div id="suspects"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;p id="result" style="font-weight:bold; margin-top:10px;"&gt;&lt;/p&gt;</p>
+<p class="p1">&lt;button id="restartBtn" onclick="startGame()" style="display:none;"&gt;🔄 Play Again&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>#clue-box {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #f9f9f9;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border: 1px solid #ccc;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin-bottom: 15px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>font-style: italic;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suspect {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #eee;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>margin: 8px 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>padding: 10px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>border-radius: 8px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>cursor: pointer;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>transition: 0.3s;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>.suspect:hover {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>background: #ddd;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p1">&lt;/style&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let suspects, killer, clues, clueIndex;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function startGame() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("result").textContent = "";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("restartBtn").style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("clue-box").innerHTML = "&lt;p&gt;Click below to reveal your first clue…&lt;/p&gt;";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>clueIndex = 0;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Suspects list</p>
+<p class="p1"><span class="Apple-converted-space">    </span>suspects = [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ name: "Alice", innocent: "She was cleaning in the kitchen.", guilty: "She was sneaking around the study." },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ name: "Ben", innocent: "He was fixing tools in the shed.", guilty: "He lied about being in the shed." },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ name: "Clara", innocent: "She was leaving the party early.", guilty: "She was caught near the crime scene." },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>{ name: "Dan", innocent: "He was preparing drinks in the bar.", guilty: "He abandoned his duties suspiciously." }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Random killer</p>
+<p class="p1"><span class="Apple-converted-space">    </span>killer = suspects[Math.floor(Math.random() * suspects.length)].name;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Build dynamic clues</p>
+<p class="p1"><span class="Apple-converted-space">    </span>clues = [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"The lights went out just before midnight…",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"A muddy footprint was found leading into the study.",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>suspects.map(s =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (s.name === killer) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `Suspicious: ${s.name} was seen near the study during the blackout.`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return `Confirmed: ${s.name} has an alibi – ${s.innocent}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})</p>
+<p class="p1"><span class="Apple-converted-space">    </span>].flat();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Show suspects</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let suspectHTML = "";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>suspects.forEach(s =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>suspectHTML += `&lt;div class="suspect" onclick="guess('${s.name}')"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;strong&gt;${s.name}&lt;/strong&gt; – ${s.guilty}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("suspects").innerHTML = suspectHTML;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function nextClue() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (clueIndex &lt; clues.length) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById("clue-box");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.innerHTML += `&lt;p&gt;${clues[clueIndex]}&lt;/p&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clueIndex++;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>alert("No more clues! Make your final guess…");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function guess(name) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const result = document.getElementById("result");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (name === killer) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>result.textContent = `✅ Correct! ${name} was the killer!`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>result.style.color = "green";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>result.textContent = `❌ Wrong… ${name} was innocent.`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>result.style.color = "red";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById("restartBtn").style.display = "inline-block";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Start the game on page load</p>
+<p class="p1"><span class="Apple-converted-space">  </span>startGame();</p>
+<p class="p1">&lt;/script&gt;</p>
+</body>
+</html>
